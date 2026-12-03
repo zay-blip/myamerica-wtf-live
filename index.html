@@ -1,13 +1,355 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>MyAmerica.WTF</title>
-<meta name="theme-color" content="#050910"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyAmerica.WTF — Win The Future</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;padding:0;background:#050910;height:100%;}
+:root {
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface-2: #111111;
+  --red: #e10600;
+  --red-deep: #a80500;
+  --blue: #0033a0;
+  --white: #ffffff;
+  --muted: #9a9a9a;
+  --line: #1c1c1c;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Inter', system-ui, sans-serif;
+  line-height: 1.55;
+}
+.container { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+.construction {
+  background: linear-gradient(90deg, #1a0000, #0a0a0a 40%, #0a0a0a 60%, #00001a);
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ccc;
+}
+.construction strong { color: var(--red); }
+.hero {
+  padding: 3rem 1.5rem 2.5rem;
+  text-align: center;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(225,6,0,0.12) 0%, transparent 70%),
+    var(--bg);
+}
+.logo {
+  width: min(96vw, 1180px);
+  height: auto;
+  display: block;
+  margin: 0 auto 1.75rem;
+  filter: drop-shadow(0 8px 40px rgba(225,6,0,0.2));
+}
+.tagline {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 500;
+  font-size: clamp(1.4rem, 3.2vw, 2.05rem);
+  max-width: 980px;
+  margin: 0 auto 1.25rem;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+.tagline em { font-style: normal; color: var(--red); }
+.desc {
+  max-width: 820px;
+  margin: 0 auto 2.5rem;
+  color: #b8b8b8;
+  font-size: 1.05rem;
+}
+.merch {
+  padding: 1rem 0 4rem;
+  background: var(--bg);
+}
+.merch h2 {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+  text-align: center;
+  margin-bottom: 0.5rem;
+  letter-spacing: 0.04em;
+}
+.merch .lead {
+  text-align: center;
+  color: var(--muted);
+  margin-bottom: 2.5rem;
+  font-size: 1rem;
+}
+.merch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+.product {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+}
+.product:hover {
+  transform: translateY(-4px);
+  border-color: #333;
+}
+.product-placeholder {
+  flex: 1;
+  background: #111;
+  border-bottom: 1px solid var(--line);
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #444;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.product-info {
+  padding: 1.25rem;
+}
+.product h3 {
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.2rem;
+  margin-bottom: 0.3rem;
+}
+.product .price {
+  color: var(--red);
+  font-weight: 600;
+  font-size: 0.95rem;
+  margin-bottom: 0.6rem;
+}
+.product p {
+  color: #aaa;
+  font-size: 0.88rem;
+}
+.shop-note {
+  text-align: center;
+  margin-top: 2.5rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.shop-note a {
+  color: var(--white);
+  text-decoration: none;
+  border-bottom: 1px solid var(--red);
+}
+section.work { padding: 5rem 0; background: var(--surface); }
+h2.section-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  text-align: center;
+  margin-bottom: 0.75rem;
+  letter-spacing: 0.03em;
+}
+.section-lead {
+  text-align: center;
+  color: var(--muted);
+  max-width: 680px;
+  margin: 0 auto 3rem;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+}
+.card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.card img { width: 100%; height: 200px; object-fit: cover; }
+.card-body { padding: 1.5rem; }
+.card h3 {
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.4rem;
+  margin-bottom: 0.5rem;
+}
+.card p { color: #bbb; font-size: 0.95rem; }
+.principles {
+  padding: 5rem 0;
+  background: var(--bg);
+}
+.principle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.principle {
+  padding: 1.75rem;
+  background: var(--surface);
+  border-left: 3px solid var(--red);
+}
+.principle h4 {
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.2rem;
+  margin-bottom: 0.4rem;
+}
+.principle p { color: #aaa; font-size: 0.92rem; }
+footer {
+  border-top: 1px solid var(--line);
+  padding: 3rem 0 2rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+footer .logo-small {
+  width: 260px;
+  height: auto;
+  margin-bottom: 1rem;
+  opacity: 0.9;
+}
+.est {
+  font-family: 'Oswald', sans-serif;
+  letter-spacing: 0.2em;
+  color: #555;
+  margin-top: 0.5rem;
+}
+@media (max-width: 640px) {
+  .hero { padding: 2rem 1rem 1.5rem; }
+  .logo { margin-bottom: 1.25rem; }
+  .tagline { font-size: 1.3rem; }
+}
 </style>
 </head>
-<body></body>
+<body>
+
+<div class="construction">
+  <strong>Under Construction</strong> — This project is being built with help and ideas from everyone.
+</div>
+
+<header class="hero">
+  <img src="logo.png" alt="MyAmerica.WTF — Win The Future" class="logo">
+  <h1 class="tagline">
+    A place for the <em>patriotic working class</em> to fix issues. Build ideas. Support local economies.
+  </h1>
+  <p class="desc">
+    Without corporate capture or predatory hedge funds. Getting things done with extreme speed and technology. Securing our legacy while preserving that of our forefathers and the great people who built this nation — through archiving and preservation projects.
+  </p>
+</header>
+
+<!-- Merchandise immediately under the header -->
+<section class="merch">
+  <div class="container">
+    <h2>Merchandise</h2>
+    <p class="lead">Built for the people doing the work. Shopify store launching soon.</p>
+    <div class="merch-grid">
+      <div class="product">
+        <div class="product-placeholder">Empty</div>
+        <div class="product-info">
+          <h3>Product 1</h3>
+          <div class="price">Coming Soon</div>
+          <p>Add product details here.</p>
+        </div>
+      </div>
+      <div class="product">
+        <div class="product-placeholder">Empty</div>
+        <div class="product-info">
+          <h3>Product 2</h3>
+          <div class="price">Coming Soon</div>
+          <p>Add product details here.</p>
+        </div>
+      </div>
+      <div class="product">
+        <div class="product-placeholder">Empty</div>
+        <div class="product-info">
+          <h3>Product 3</h3>
+          <div class="price">Coming Soon</div>
+          <p>Add product details here.</p>
+        </div>
+      </div>
+      <div class="product">
+        <div class="product-placeholder">Empty</div>
+        <div class="product-info">
+          <h3>Product 4</h3>
+          <div class="price">Coming Soon</div>
+          <p>Add product details here.</p>
+        </div>
+      </div>
+    </div>
+    <p class="shop-note">Shopify store in setup. <a href="#contact">Notify me when it opens</a></p>
+  </div>
+</section>
+
+<section class="work" id="work">
+  <div class="container">
+    <h2 class="section-title">Fix. Build. Support.</h2>
+    <p class="section-lead">Extreme speed. Real technology. No capture.</p>
+    <div class="grid-3">
+      <div class="card">
+        <img src="imagine_images/a33f5bec-f54a-4d16-9a73-79101c7d10c8.jpg" alt="Working class">
+        <div class="card-body">
+          <h3>Fix Issues</h3>
+          <p>Identify the problems that actually matter. Move straight to concrete action.</p>
+        </div>
+      </div>
+      <div class="card">
+        <img src="imagine_images/40a9b4e3-a180-4aa0-acf3-a13207c76a42.jpg" alt="Building">
+        <div class="card-body">
+          <h3>Build Ideas</h3>
+          <p>Turn practical ideas into systems and businesses owned by the people doing the work.</p>
+        </div>
+      </div>
+      <div class="card">
+        <img src="imagine_images/60216a82-a77d-455e-91a4-d396edd827e1.jpg" alt="Local economy">
+        <div class="card-body">
+          <h3>Support Local Economies</h3>
+          <p>Keep value circulating in the communities that create it. No distant extraction.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="principles">
+  <div class="container">
+    <h2 class="section-title">What Holds</h2>
+    <p class="section-lead">No hedge funds. No capture. Continuity through the work.</p>
+    <div class="principle-grid">
+      <div class="principle">
+        <h4>No Corporate Capture</h4>
+        <p>No predatory hedge funds. Ownership stays with the people and the places that do the work.</p>
+      </div>
+      <div class="principle">
+        <h4>Extreme Speed & Technology</h4>
+        <p>Best tools available. Cut noise. Deliver results. Technology serves the mission.</p>
+      </div>
+      <div class="principle">
+        <h4>Secure the Legacy</h4>
+        <p>Archiving and preservation projects. Protect the knowledge and craft of those who built this nation so the work continues.</p>
+      </div>
+      <div class="principle">
+        <h4>Built With Everyone</h4>
+        <p>Under construction. Ideas and help from the people who care about getting things done.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <img src="logo.png" alt="MyAmerica.WTF" class="logo-small">
+    <p class="est">EST 2006</p>
+    <p style="margin-top:1.5rem;">Win The Future.</p>
+    <p style="margin-top:1rem;">A place for the patriotic working class.</p>
+  </div>
+</footer>
+
+</body>
 </html>
