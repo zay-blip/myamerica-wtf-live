@@ -17,6 +17,8 @@ The application uses the AI Gateway OIDC credential from the Vercel runtime. San
 
 Only fixed public documentation topics can leave the external lookup boundary. The four-field trace drain removes arbitrary values and uses opaque task identifiers. OTel exports metadata only. The nightly route reads the previous UTC day, admits one worker at a time, and is disabled unless the owner explicitly enables `FACTORY_REFLECTION_ENABLED`. It also requires `CRON_SECRET`.
 
+Live staging verification created and stopped a Sandbox with a managed Gateway credential and wrote and read a four-field synthetic Drive record. The Workflow runtime started successfully, but the selected model rejected the free-tier account. Gateway errors are reduced to a safe status and retry classification before crossing the workflow boundary. Keep the nightly worker disabled until paid AI Gateway eligibility and a successful ZDR inference run have been verified.
+
 ## Owner handoff
 
 1. Keep the public MyAmerica deployment separate. Provision a private staging project and mirror with a `staging` branch, the same directory layout, and the portable skill under `skills/grokbot/trace-harvester/SKILL.md`.

@@ -12,7 +12,8 @@ export function observe(kind: Trigger, task: string = randomUUID(), at = new Dat
     attempt() { attempts++ },
     async finish(ok: boolean) {
       const record = trajectory(kind, Math.max(0, attempts - 1), ok)
-      await drain(store ?? await traceDrive(), day, id, record)
+      try { await drain(store ?? await traceDrive(), day, id, record) }
+      catch { throw new Error('Trace logging failed') }
     },
   }
 }

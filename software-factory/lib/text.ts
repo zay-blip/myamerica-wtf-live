@@ -9,13 +9,8 @@ export function generateText(prompt: string) {
 }
 
 export function streamText(prompt: string) {
-  const observer = observe('stream-text')
-  let finished: Promise<void> | undefined
-  const end = (ok: boolean) => finished ??= observer.finish(ok)
   return stream({
-    prompt, model: factoryModel(observer), telemetry, maxRetries: 2,
-    onEnd: ({ finishReason }) => end(finishReason !== 'error'),
-    onAbort: () => end(false),
-    onError: () => end(false),
+    prompt, model: factoryModel(observe('stream-text')), telemetry, maxRetries: 2,
+    onError: () => {},
   })
 }

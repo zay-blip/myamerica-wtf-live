@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { APICallError } from 'ai'
 import { factoryModel, telemetry } from '../lib/gateway'
 import { publicLookup } from '../lib/search'
 
@@ -79,4 +80,29 @@ test('unknown, code-only and oversized queries fail before calling search', asyn
     await assert.rejects(publicLookup(input, async () => ++calls), /No approved public search topic/)
   }
   assert.equal(calls, 0)
+})
+
+test('Gateway rejection cannot carry provider messages or payloads into workflow errors', async t => {
+  const previous = process.env.AI_GATEWAY_API_KEY
+  process.env.AI_GATEWAY_API_KEY = 'test-only'
+  t.after(() => {
+    if (previous === undefined) delete process.env.AI_GATEWAY_API_KEY
+    else process.env.AI_GATEWAY_API_KEY = previous
+  })
+  const secret = 'Bearer synthetic-customer-secret'
+  const response = { error: { message: secret, type: 'internal_server_error' } }
+  t.mock.method(globalThis, 'fetch', async () => Response.json(response, { status: 503 }))
+  const model = factoryModel()
+  for (const operation of [() => model.doGenerate({ prompt: [] }), () => model.doStream({ prompt: [] })]) {
+    await assert.rejects(async () => operation(), (error: unknown) => {
+      assert.ok(APICallError.isInstance(error))
+      assert.match(error.message, /AI Gateway request failed/)
+      assert.ok(!JSON.stringify(error).includes(secret))
+      assert.equal(error.responseBody, undefined)
+      assert.equal(error.requestBodyValues, undefined)
+      assert.equal(error.cause, undefined)
+      assert.equal(error.isRetryable, true)
+      return true
+    })
+  }
 })
