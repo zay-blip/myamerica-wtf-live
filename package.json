@@ -1,0 +1,7 @@
+{
+  "name": "myamerica-fortress-review",
+  "private": true,
+  "scripts": {
+    "test": "pnpm --dir software-factory test"
+  }
+}

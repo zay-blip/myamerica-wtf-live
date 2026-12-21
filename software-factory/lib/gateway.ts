@@ -1,15 +1,7 @@
 import { APICallError, gateway, wrapLanguageModel } from 'ai'
+import { getFortressModelConfig, requireSafePayload, type FortressModelConfig } from './fortress-core'
 
-const policy = {
-  zeroDataRetention: true,
-  disallowPromptTraining: true,
-  inferenceRegion: 'us',
-  only: ['anthropic', 'bedrock'],
-} as const
-
-export const telemetry = Object.freeze({
-  isEnabled: true, recordInputs: false, recordOutputs: false,
-})
+export const telemetry = getFortressModelConfig().telemetry
 
 // Gateway HTTP errors can embed raw request and response bodies in their message.
 // Preserve only status and retry eligibility across the durable step boundary.
@@ -28,18 +20,21 @@ function safeGatewayError(error: unknown) {
 
 // Apply policy at the provider boundary, including retries and later steps.
 // No caller-supplied BYOK, routing, fallback or provider-hosted tools.
-export function factoryModel(observer?: {
+export function factoryModel(config: FortressModelConfig = getFortressModelConfig(), observer?: {
   attempt(): void
   finish(ok: boolean): Promise<void>
 }) {
+  const enforced = getFortressModelConfig(config.tier)
   return wrapLanguageModel({
-    model: gateway('anthropic/claude-sonnet-4.6'),
+    model: gateway(enforced.modelId),
     middleware: {
       specificationVersion: 'v4',
       async transformParams({ params }) {
         if (params.tools?.some(tool => tool.type === 'provider')) {
           throw new Error('Provider-hosted tools are disabled')
         }
+        requireSafePayload(params.prompt)
+        requireSafePayload(params.tools ?? [])
         observer?.attempt()
         return {
           ...params,
@@ -47,10 +42,8 @@ export function factoryModel(observer?: {
           includeRawChunks: false,
           providerOptions: {
             gateway: {
-              ...policy,
-              only: [...policy.only],
-              // Gateway v4 documents the US zone using this object on the wire.
-              inferenceRegion: { scope: 'zone', geoRegion: policy.inferenceRegion },
+              ...enforced.providerOptions.gateway,
+              only: [...enforced.providerOptions.gateway.only],
             },
           },
         }

@@ -1,4 +1,5 @@
 import type { Board } from '@vercel/board'
+import { requireSafePayload } from './fortress-core'
 
 const lease = 5 * 60 // Hosted team boards cap each grant at five minutes.
 const gates = ['deploy', 'database-edit', 'price-edit', 'public-post'] as const
@@ -6,6 +7,7 @@ type Restricted = typeof gates[number]
 
 export async function routeToDot(team: Board, reference: string) {
   if (!/^[a-f0-9]{32}$/.test(reference)) throw new Error('Expected an opaque work reference')
+  requireSafePayload(reference)
   const owner = team.as('grokbot')
   const [grokbot, dot] = await Promise.all([owner.me(), team.as('dot').me()])
   if (dot.principal !== grokbot.principal || dot.profile !== 'dot') {
@@ -21,6 +23,7 @@ export async function routeToDot(team: Board, reference: string) {
 // Keep the claim token on this host. The worker may only return a staging
 // result or stop at the approval gate. It cannot execute a guarded action.
 export async function claimAsDot(team: Board, id: string) {
+  requireSafePayload(id)
   const dot = team.as('dot')
   let claim = await dot.tasks.claim(id, { lease })
   const deadline = Date.now() + 15 * 60_000

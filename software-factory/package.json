@@ -7,11 +7,11 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "test": "npm run test:integration",
+    "typecheck": "tsx scripts/generate-fortress-inventory.ts && tsc --noEmit",
+    "test": "tsx scripts/check-fortress-gates.ts && tsx scripts/generate-fortress-inventory.ts && tsx --test tests/*.test.ts",
     "test:integration": "tsx --test tests/*.test.ts",
-    "build": "next build --webpack",
-    "dev": "next dev --webpack",
+    "build": "tsx scripts/generate-fortress-inventory.ts && next build --webpack",
+    "dev": "tsx scripts/generate-fortress-inventory.ts && next dev --webpack",
     "start": "next start"
   },
   "dependencies": {

@@ -13,7 +13,11 @@ npm run test:integration
 npm run build
 ```
 
+From the repository root after `npm ci --prefix software-factory`, `pnpm test` runs the static Fortress rules and all CANARY-01 and integration tests. The GitHub Actions Fortress gates workflow runs these checks for pull requests. Package installation remains locked by `software-factory/package-lock.json`.
+
 The application uses the AI Gateway OIDC credential from the Vercel runtime. Sandbox creation passes only the managed AI Gateway credential. The model middleware enforces ZDR, no prompt training, US inference, and Anthropic/Bedrock routing. The current selected model is Claude Sonnet 4.6, which offers both providers in the US with ZDR and no training.
+
+Fortress v3.0 adds the nightly defensive review of server routes, locked dependencies, current npm registry advisories and rejected trace entries. The build generates a route and package inventory without copying source text. The nightly registry check sends only validated names and pinned versions from the public npm registry. The cyber-auditor tier uses the existing secure model and sees counts only, with deterministic findings preserved even if the model fails. The same job proposes one verified retry or recovery lesson and a regression test as a private staging draft. Trace and workflow retention controls are unchanged.
 
 Only fixed public documentation topics can leave the external lookup boundary. The four-field trace drain removes arbitrary values and uses opaque task identifiers. OTel exports metadata only. The nightly route reads the previous UTC day, admits one worker at a time, and is disabled unless the owner explicitly enables `FACTORY_REFLECTION_ENABLED`. It also requires `CRON_SECRET`.
 

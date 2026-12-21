@@ -1,5 +1,5 @@
 import { timingSafeEqual } from 'node:crypto'
-import { nightly } from '../../../../workflows/nightly'
+import { fortressNightly } from '../../../../workflows/fortress-nightly'
 import { startWorker } from '../../../../lib/start'
 
 export const runtime = 'nodejs'
@@ -16,6 +16,6 @@ export async function GET(request: Request) {
     return new Response(null, { status: 401 })
   }
   const day = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10)
-  const result = await startWorker(nightly, day)
+  const result = await startWorker(fortressNightly, day)
   return Response.json({ duplicate: result.duplicate }, { status: result.duplicate ? 200 : 202 })
 }

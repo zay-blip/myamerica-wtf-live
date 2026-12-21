@@ -3,10 +3,10 @@ import { z } from 'zod'
 // Keep only reviewed labels. Raw headers, prompts, stack traces, arbitrary
 // identifiers and unknown field values cannot enter a file or a model prompt.
 const hidden = '[redacted]' as const
-const trigger = z.enum(['generate-text', 'stream-text', 'workflow-agent', 'board-task', hidden])
-const failure = z.enum(['retryable-request', 'terminal-error', 'lease-lost', 'query-blocked', hidden])
+const trigger = z.enum(['generate-text', 'stream-text', 'workflow-agent', 'board-task', 'fortress-sweep', hidden])
+const failure = z.enum(['retryable-request', 'terminal-error', 'lease-lost', 'query-blocked', 'route-review', 'dependency-review', 'untrusted-input', 'audit-model-review', hidden])
 const recovery = z.enum(['none', 'retry-succeeded', 'lease-renewed', 'public-query', hidden])
-const proof = z.enum(['response-complete', 'stream-complete', 'tests-passed', 'failed', hidden])
+const proof = z.enum(['response-complete', 'stream-complete', 'tests-passed', 'audit-pending', 'audit-cleared', 'audit-review-required', 'failed', hidden])
 
 const schema = z.strictObject({
   trigger,

@@ -8,3 +8,4 @@ node_modules/
 *.log
 traces/
 /.swc
+lib/fortress-inventory.generated.json

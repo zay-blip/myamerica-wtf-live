@@ -1,5 +1,6 @@
 import { Drive, DriveFsError, type DriveFsBatchOp } from '@vercel/drives'
-import { eligible, parseLine, redact, type Trajectory } from './trajectory'
+import { eligible, parseLine, type Trajectory } from './trajectory'
+import { inspectUntrustedPayload, serializeSafeTrace } from './fortress-core'
 
 export interface TraceStore {
   batch(ops: DriveFsBatchOp[], options: { flush: true }): Promise<unknown>
@@ -28,21 +29,23 @@ export async function drain(store: TraceStore, day: string, taskId: string, raw:
   if (!/^[a-f0-9]{32}$/.test(taskId)) throw new Error('Expected opaque task ID')
   const dir = directory(day)
   const path = dir + '/' + taskId + '.jsonl'
-  const data = JSON.stringify(redact(raw)) + '\n'
+  const data = serializeSafeTrace(raw)
   await store.batch([
     { op: 'mkdir', path: dir, recursive: true, mode: 0o700 },
     { op: 'writeFile', path, data, mode: 0o600 },
   ], { flush: true })
 }
 
-export async function readEligible(store: TraceStore, day: string) {
+export async function readTraceSweep(store: TraceStore, day: string) {
   const dir = directory(day)
   const found: Trajectory[] = []
+  let inspected = 0
+  let rejected = 0
   let files
   try {
     files = await store.readdir(dir)
   } catch (error) {
-    if (error instanceof DriveFsError && error.code === 'ENOENT') return []
+    if (error instanceof DriveFsError && error.code === 'ENOENT') return { records: found, inspected, rejected }
     throw error
   }
   for await (const file of files) {
@@ -50,9 +53,19 @@ export async function readEligible(store: TraceStore, day: string) {
         !/^[a-f0-9]{32}\.jsonl$/.test(file.path.slice(dir.length + 1))) continue
     const lines = (await store.readFile(file.path, { encoding: 'utf8' })).split('\n')
     for (const line of lines) {
+      if (!line) continue
+      inspected++
+      let value: unknown
+      try { value = JSON.parse(line) } catch { value = line }
+      const inspection = inspectUntrustedPayload(value)
       const record = parseLine(line)
-      if (record && eligible(record)) found.push(record)
+      if (!record || !inspection.allowed) rejected++
+      else if (eligible(record)) found.push(record)
     }
   }
-  return found
+  return { records: found, inspected, rejected }
+}
+
+export async function readEligible(store: TraceStore, day: string) {
+  return (await readTraceSweep(store, day)).records
 }
