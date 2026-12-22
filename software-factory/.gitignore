@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env*
+!.env.example
+.vercel/
+.workflow*/
+*.tsbuildinfo
+*.log
+traces/
+/.swc
+lib/fortress-inventory.generated.json

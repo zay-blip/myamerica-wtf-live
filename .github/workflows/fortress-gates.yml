@@ -1,0 +1,29 @@
+name: Fortress gates
+
+on:
+  pull_request:
+  push:
+    branches:
+      - chore/zdr-trace-pipeline
+
+permissions:
+  contents: read
+
+jobs:
+  fortress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: software-factory/package-lock.json
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '11.25.0'
+          run_install: false
+      - run: npm ci --prefix software-factory
+      - run: pnpm test
+      - run: pnpm --dir software-factory typecheck
